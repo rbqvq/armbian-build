@@ -1,0 +1,35 @@
+From 2bfb1f7dc652fb8766be280fffc983cf3e34274e Mon Sep 17 00:00:00 2001
+From: Coia Prant <coiaprant@gmail.com>
+Date: Sat, 26 Dec 2026 00:16:41 +0800
+Subject: [PATCH] arm64: boot: dts: rockchip: add photonicat-pm node
+
+---
+ arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts b/arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts
+index ce680428bf88..c49c969350fb 100644
+--- a/arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts
+@@ -613,6 +613,18 @@ &uart3 {
+ &uart4 {
+ 	dma-names = "tx", "rx";
+ 	status = "okay";
++
++	pcat-pm {
++		compatible = "photonicat-pm";
++		baudrate = <115200>;
++		force-poweroff-timeout = <30>;
++		pm-version = <1>;
++		power-gpio = <&gpio1 RK_PB2 GPIO_ACTIVE_LOW>;
++
++		charger {
++			monitored-battery = <&battery>;
++		};
++	};
+ };
+ 
+ /* M.2 E-Key for USB Bluetooth */
+-- 
+2.47.3
+

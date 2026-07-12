@@ -1,0 +1,120 @@
+From e977e7f4647222de3c528b9a5abd86d74e53bfe4 Mon Sep 17 00:00:00 2001
+From: Coia Prant <coiaprant@gmail.com>
+Date: Tue, 24 Nov 2026 00:57:03 +0800
+Subject: [PATCH] arm64: dts: rockchip: enable SGMII LAN port on
+ rk3568-photonicat
+
+The Ariaboard Photonicat connects a Motorcomm YT8521SC Gigabit Ethernet
+PHY to GMAC0 through the RK3568 XPCS using an SGMII link. Enable the
+required DT nodes to make this port operational.
+
+The 125 MHz GMAC reference clock is generated internally by combphy2 and
+is modelled as a board-level fixed-clock, since it is specific to this
+board's SGMII wiring. Configure GMAC0 to use it as the RX/TX reference
+clock.
+
+Enable the XPCS node, route combphy2 to GMAC0 through
+rockchip,sgmii-mac-sel, and reference combphy2 as the SerDes PHY.
+
+Add the MDIO description for the YT8521SC PHY, including its reset GPIO
+and LED configuration.
+
+Signed-off-by: Coia Prant <coiaprant@gmail.com>
+Link: https://patch.msgid.link/20261123165703.667564-4-coiaprant@gmail.com
+Signed-off-by: Heiko Stuebner <heiko@sntech.de>
+---
+ .../boot/dts/rockchip/rk3568-photonicat.dts   | 55 ++++++++++++++++++-
+ 1 file changed, 53 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts b/arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts
+index 390e7dbfa5ab1d..0de422d6734298 100644
+--- a/arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts
+@@ -41,6 +41,13 @@
+ 		stdout-path = "serial2:1500000n8";
+ 	};
+ 
++	clk_gmac0_xpcs_mii: clock-xpcs-gmac0 {
++		compatible = "fixed-clock";
++		clock-frequency = <125000000>;
++		clock-output-names = "clk_gmac0_xpcs_mii";
++		#clock-cells = <0>;
++	};
++
+ 	hdmi_con: hdmi-con {
+ 		compatible = "hdmi-connector";
+ 		type = "a";
+@@ -242,6 +249,7 @@
+ };
+ 
+ &combphy2 {
++	rockchip,sgmii-mac-sel = <0>;
+ 	status = "okay";
+ };
+ 
+@@ -261,9 +269,18 @@
+ 	cpu-supply = <&vdd_cpu>;
+ };
+ 
+-/* Motorcomm YT8521SC LAN port (require SGMII) */
++/* Motorcomm YT8521SC LAN port */
+ &gmac0 {
+-	status = "disabled";
++	assigned-clocks = <&cru SCLK_GMAC0_RX_TX>;
++	assigned-clock-parents = <&clk_gmac0_xpcs_mii>;
++	managed = "in-band-status";
++	pcs-handle = <&xpcs>;
++	phy-handle = <&sgmii_phy>;
++	phy-mode = "sgmii";
++	phy-supply = <&vcc_3v3>;
++	pinctrl-names = "default";
++	pinctrl-0 = <&gmac0_miim>;
++	status = "okay";
+ };
+ 
+ /* Motorcomm YT8521SC WAN port */
+@@ -342,6 +359,35 @@
+ 	status = "okay";
+ };
+ 
++&mdio0 {
++	sgmii_phy: ethernet-phy@3 {
++		compatible = "ethernet-phy-ieee802.3-c22";
++		reg = <0x3>;
++		reset-assert-us = <20000>;
++		reset-deassert-us = <100000>;
++		reset-gpios = <&gpio3 RK_PC6 GPIO_ACTIVE_LOW>;
++
++		leds {
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			led@1 {
++				reg = <1>;
++				color = <LED_COLOR_ID_AMBER>;
++				function = LED_FUNCTION_LAN;
++				default-state = "keep";
++			};
++
++			led@2 {
++				reg = <2>;
++				color = <LED_COLOR_ID_GREEN>;
++				function = LED_FUNCTION_LAN;
++				default-state = "keep";
++			};
++		};
++	};
++};
++
+ &mdio1 {
+ 	rgmii_phy: ethernet-phy@3 {
+ 		compatible = "ethernet-phy-ieee802.3-c22";
+@@ -606,3 +652,8 @@
+ 	pinctrl-names = "default";
+ 	pinctrl-0 = <&clk32k_out1>;
+ };
++
++&xpcs {
++	phys = <&combphy2 PHY_TYPE_SGMII>;
++	status = "okay";
++};

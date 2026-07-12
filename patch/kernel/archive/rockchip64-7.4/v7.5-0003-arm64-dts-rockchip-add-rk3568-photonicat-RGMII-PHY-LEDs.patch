@@ -1,0 +1,61 @@
+From 148717bceaa24991ede8560f76457e55aed6319d Mon Sep 17 00:00:00 2001
+From: Coia Prant <coiaprant@gmail.com>
+Date: Tue, 24 Nov 2026 00:57:02 +0800
+Subject: [PATCH] arm64: dts: rockchip: add rk3568-photonicat RGMII PHY LEDs
+
+Link: https://patch.msgid.link/20261123165703.667564-3-coiaprant@gmail.com
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+The Motorcomm YT8521SC RGMII PHY on the Ariaboard Photonicat has two
+front-panel LEDs wired to it. Describe them in the device tree so that
+userspace can control and monitor them through the LED class.
+
+Both LEDs use the "keep" default state, so the PHY's built-in LED
+behaviour is preserved until userspace overrides the trigger.
+
+Signed-off-by: Coia Prant <coiaprant@gmail.com>
+Signed-off-by: Heiko Stuebner <heiko@sntech.de>
+---
+ .../boot/dts/rockchip/rk3568-photonicat.dts   | 20 +++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts b/arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts
+index f2558f71535efe..390e7dbfa5ab1d 100644
+--- a/arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3568-photonicat.dts
+@@ -3,6 +3,7 @@
+ /dts-v1/;
+ 
+ #include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/leds/common.h>
+ #include <dt-bindings/pinctrl/rockchip.h>
+ #include <dt-bindings/soc/rockchip,vop2.h>
+ #include "rk3568.dtsi"
+@@ -350,6 +351,25 @@
+ 		reset-gpios = <&gpio4 RK_PC0 GPIO_ACTIVE_LOW>;
+ 		rx-internal-delay-ps = <1500>;
+ 		tx-internal-delay-ps = <1500>;
++
++		leds {
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			led@1 {
++				reg = <1>;
++				color = <LED_COLOR_ID_AMBER>;
++				function = LED_FUNCTION_WAN;
++				default-state = "keep";
++			};
++
++			led@2 {
++				reg = <2>;
++				color = <LED_COLOR_ID_GREEN>;
++				function = LED_FUNCTION_WAN;
++				default-state = "keep";
++			};
++		};
+ 	};
+ };
+ 

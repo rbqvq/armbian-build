@@ -1,0 +1,51 @@
+From 30c01ae7b44bbc0c6ecf7673f77e7e221e1233d3 Mon Sep 17 00:00:00 2001
+From: Coia Prant <coiaprant@gmail.com>
+Date: Tue, 24 Nov 2026 00:57:01 +0800
+Subject: [PATCH] arm64: dts: rockchip: add rk3568 XPCS node
+
+The RK3568 SoC integrates a Synopsys DesignWare XPCS that provides the
+Physical Coding Sublayer for 1000BASE-X, SGMII, and QSGMII interfaces
+via its four MII ports. Add the XPCS device node to the SoC device tree.
+
+The XPCS device is accessed via the APB3 bus at 0xfda00000 and requires
+the CSR clock (PCLK_XPCS) for register access and the EEE clock
+(CLK_XPCS_EEE) for Energy Efficient Ethernet operation. The PD_PIPE
+power domain must be enabled before any register access.
+
+The XPCS node is disabled by default and must be enabled at the board
+level when 1000BASE-X, SGMII, or QSGMII is in use.
+
+The XPCS node requires a reference to the appropriate Naneng Combo PHY
+through the phys property. The SoC dtsi intentionally omits this
+property, as the SerDes connection is a board-level design choice and
+different boards route XPCS to different Combo PHY instances. Although
+dtbs_check only validates required properties for enabled nodes, boards
+that enable XPCS must provide the corresponding phys reference.
+
+Signed-off-by: Coia Prant <coiaprant@gmail.com>
+Link: https://patch.msgid.link/20261123165703.667564-2-coiaprant@gmail.com
+Signed-off-by: Heiko Stuebner <heiko@sntech.de>
+---
+ arch/arm64/boot/dts/rockchip/rk3568.dtsi | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/rockchip/rk3568.dtsi b/arch/arm64/boot/dts/rockchip/rk3568.dtsi
+index 2f42bf26fd9bfd..c8f846e5ad9b64 100644
+--- a/arch/arm64/boot/dts/rockchip/rk3568.dtsi
++++ b/arch/arm64/boot/dts/rockchip/rk3568.dtsi
+@@ -110,6 +110,15 @@
+ 		status = "disabled";
+ 	};
+ 
++	xpcs: ethernet-pcs@fda00000 {
++		compatible = "rockchip,rk3568-xpcs";
++		reg = <0x0 0xfda00000 0x0 0x200000>;
++		clocks = <&cru PCLK_XPCS>, <&cru CLK_XPCS_EEE>;
++		clock-names = "csr", "eee";
++		power-domains = <&power RK3568_PD_PIPE>;
++		status = "disabled";
++	};
++
+ 	pipe_phy_grf0: syscon@fdc70000 {
+ 		compatible = "rockchip,rk3568-pipe-phy-grf", "syscon";
+ 		reg = <0x0 0xfdc70000 0x0 0x1000>;
